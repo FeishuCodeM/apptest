@@ -183,3 +183,28 @@ test("food at a portal destination is collected and grows the snake", () => {
   assert.equal(g.score, 10);
   assert.equal(g.snake.length, 3);
 });
+test("shielded self-hit preserves the last successful heading for escape", () => {
+  const g = new Game();
+  g.reset();
+  g.snake = [
+    { x: 2, y: 2 },
+    { x: 2, y: 3 },
+    { x: 1, y: 3 },
+    { x: 1, y: 2 },
+    { x: 1, y: 1 },
+    { x: 2, y: 1 },
+    { x: 2, y: 0 },
+  ];
+  g.dir = "up";
+  g.effects.shield = 10;
+  g.turn("left");
+  g.turn("up");
+  g.step();
+  assert.equal(g.effects.shield, 0);
+  assert.equal(g.queue.length, 0);
+  assert.deepEqual(g.snake[0], { x: 2, y: 2 });
+  g.turn("right");
+  g.step();
+  assert.equal(g.phase, "playing");
+  assert.deepEqual(g.snake[0], { x: 3, y: 2 });
+});

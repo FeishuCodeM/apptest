@@ -136,6 +136,7 @@ export class Game {
     }
   }
   step() {
+    const previousDir = this.dir;
     const nextDir = this.queue.shift();
     if (nextDir) this.dir = nextDir;
     const v = vectors[this.dir],
@@ -156,6 +157,7 @@ export class Game {
         this.events.push({ type: "shield", point: { ...head } });
         // Shielded wall hits wrap safely; self hits stay put and clear queued turns.
         if (body) {
+          this.dir = previousDir;
           this.queue = [];
           return;
         }
