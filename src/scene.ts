@@ -309,7 +309,7 @@ export class Arena {
     const t = themes[index];
     this.snakeMat.color.set(t.color);
     this.snakeMat.emissive.set(t.color);
-    this.headMat.color.set(t.color).multiplyScalar(0.7);
+    this.headMat.color.set(t.color).multiplyScalar(0.45);
     this.headMat.emissive.set(t.color);
     this.edgeMat.color.set(t.color);
     this.secondaryMat.color.set(t.secondary);
@@ -486,11 +486,21 @@ export class Arena {
     const narrow = window.innerWidth < 600 || aspect < 0.85;
     const framing = Math.max(1, 0.85 / aspect);
     if (this.view === 1 && !demo) {
-      const distance = framing * (narrow ? 1.25 : 1);
-      cp.copy(hp).add(
-        new THREE.Vector3(-v.x * 10, 11, -v.y * 10).multiplyScalar(distance),
-      );
       look.copy(hp).add(new THREE.Vector3(v.x * 2.5, 0, v.y * 2.5));
+      if (narrow) {
+        // Keep the whole arena legible in a short portrait gameplay canvas.
+        look
+          .copy(hp)
+          .multiplyScalar(0.35)
+          .add(new THREE.Vector3(v.x * 1.5, 0, v.y * 1.5));
+        cp.copy(look).add(
+          new THREE.Vector3(-v.x * 19, 21, -v.y * 19).multiplyScalar(framing),
+        );
+      } else {
+        cp.copy(hp).add(
+          new THREE.Vector3(-v.x * 10, 11, -v.y * 10).multiplyScalar(framing),
+        );
+      }
     } else if (this.view === 2) cp.set(0, (narrow ? 43 : 35) * framing, 0);
     else
       cp.set(

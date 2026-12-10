@@ -1254,7 +1254,7 @@ kbd {
     height: 100svh;
   }
   .in-game .scene-shell {
-    inset: 190px 0 175px;
+    inset: 190px 0 190px;
     height: auto;
   }
   .hud {
@@ -1332,7 +1332,7 @@ kbd {
     height: 13px;
   }
   .boost-meter {
-    bottom: 176px;
+    bottom: 155px;
     left: 7%;
     font-size: 8px;
   }
@@ -1341,7 +1341,7 @@ kbd {
   }
   .in-game .theme-picker {
     top: auto;
-    bottom: 181px;
+    bottom: 155px;
     right: 7%;
   }
   .touch-controls {
