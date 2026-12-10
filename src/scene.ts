@@ -60,6 +60,7 @@ export class Arena {
     metalness: 0.5,
     roughness: 0.25,
   });
+  headMat = this.snakeMat.clone();
   edgeMat = new THREE.MeshBasicMaterial({ color: "#57ffda" });
   gridMat = new THREE.LineBasicMaterial({
     color: "#16383e",
@@ -74,7 +75,7 @@ export class Arena {
     roughness: 0.1,
   });
   secondaryMat = new THREE.MeshBasicMaterial({ color: "#b66bff" });
-  headLight = new THREE.PointLight("#57ffda", 18, 10, 2);
+  headLight = new THREE.PointLight("#57ffda", 6, 10, 2);
   foodLight = new THREE.PointLight("#ff528f", 22, 10, 2);
   rings: THREE.Mesh[] = [];
   sparks: Spark[] = [];
@@ -98,7 +99,7 @@ export class Arena {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     this.renderer.setClearColor("#070b16", 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.1;
+    this.renderer.toneMappingExposure = 1;
     host.appendChild(this.renderer.domElement);
     this.camera.position.set(24, 29, 31);
     this.camera.lookAt(0, 0, 0);
@@ -188,7 +189,7 @@ export class Arena {
     this.scene.add(this.snake);
     const headMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.84, 0.7, 0.84),
-      this.snakeMat,
+      this.headMat,
     );
     this.head.add(headMesh);
     const eyeMat = new THREE.MeshBasicMaterial({ color: "#06151b" });
@@ -288,7 +289,7 @@ export class Arena {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.composer.addPass(
-      new UnrealBloomPass(new THREE.Vector2(800, 600), 0.55, 0.45, 1),
+      new UnrealBloomPass(new THREE.Vector2(800, 600), 0.4, 0.4, 1.1),
     );
     this.composer.addPass(new OutputPass());
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -308,6 +309,8 @@ export class Arena {
     const t = themes[index];
     this.snakeMat.color.set(t.color);
     this.snakeMat.emissive.set(t.color);
+    this.headMat.color.set(t.color).multiplyScalar(0.7);
+    this.headMat.emissive.set(t.color);
     this.edgeMat.color.set(t.color);
     this.secondaryMat.color.set(t.secondary);
     this.gridMat.color.set(t.grid);
@@ -389,6 +392,8 @@ export class Arena {
       Math.sin(time * 3) * 0.12 +
       (game.combo - 1) * 0.15 +
       (game.effects.shield > 0 ? 0.4 : 0);
+    this.headMat.emissiveIntensity =
+      0.3 + Math.sin(time * 3) * 0.06 + (game.combo - 1) * 0.07;
     this.headLight.position.copy(hp).add(new THREE.Vector3(0, 1.2, 0));
     const food = game.food;
     this.food.position.copy(world(food));
@@ -468,24 +473,58 @@ export class Arena {
     });
     const cp = new THREE.Vector3();
     let look = new THREE.Vector3(0, 0, 0);
-    const narrow = this.width / this.height < 0.85;
+    const aspect = this.width / Math.max(this.height, 1);
+    const narrow = window.innerWidth < 600 || aspect < 0.85;
+    const framing = Math.max(1, 0.85 / aspect);
     if (this.view === 1 && !demo) {
-      cp.copy(hp).add(new THREE.Vector3(-v.x * 7, 8, -v.y * 7));
-      look.copy(hp).add(new THREE.Vector3(v.x * 2, 0, v.y * 2));
-    } else if (this.view === 2) cp.set(0, narrow ? 44 : 35, 0.01);
-    else cp.set(narrow ? 27 : 25, narrow ? 37 : 29, narrow ? 34 : 30);
-    this.camera.position.lerp(cp, 1 - Math.exp(-dt * 3.5));
-    this.target.lerp(look, 1 - Math.exp(-dt * 5));
+      const distance = framing * (narrow ? 1.25 : 1);
+      cp.copy(hp).add(
+        new THREE.Vector3(-v.x * 10, 11, -v.y * 10).multiplyScalar(distance),
+      );
+      look.copy(hp).add(new THREE.Vector3(v.x * 2.5, 0, v.y * 2.5));
+    } else if (this.view === 2) cp.set(0, (narrow ? 43 : 35) * framing, 0);
+    else
+      cp.set(
+        narrow ? 27 : 25,
+        narrow ? 37 : 29,
+        narrow ? 34 : 30,
+      ).multiplyScalar(framing);
+    const wrapped =
+      prev &&
+      (Math.abs(prev.x - body[0].x) > 1 || Math.abs(prev.y - body[0].y) > 1);
+    if (this.view === 1 && !demo && wrapped) {
+      // A portal is a discontinuity, not a long flight across the board.
+      this.camera.position.copy(cp);
+      this.target.copy(look);
+    } else {
+      this.camera.position.lerp(cp, 1 - Math.exp(-dt * 3.5));
+      this.target.lerp(look, 1 - Math.exp(-dt * 5));
+    }
     this.shake = Math.max(0, this.shake - dt);
-    this.camera.lookAt(
-      this.target.x + (Math.random() - 0.5) * this.shake,
-      this.target.y,
-      this.target.z + (Math.random() - 0.5) * this.shake,
-    );
+    const shakeX = (Math.random() - 0.5) * this.shake;
+    const shakeZ = (Math.random() - 0.5) * this.shake;
+    if (this.view === 2) {
+      // Fixed north and a vertical sightline avoid lookAt's zenith singularity.
+      this.camera.up.set(0, 0, -1);
+      this.camera.position.x += shakeX;
+      this.camera.position.z += shakeZ;
+      this.camera.lookAt(this.camera.position.x, 0, this.camera.position.z);
+    } else {
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(
+        this.target.x + shakeX,
+        this.target.y,
+        this.target.z + shakeZ,
+      );
+    }
     this.edgeMat.transparent = game.mode === "portal";
     this.edgeMat.opacity =
       game.mode === "portal" ? 0.45 + Math.sin(time * 3) * 0.25 : 1;
     this.composer.render();
+    if (this.view === 2) {
+      this.camera.position.x -= shakeX;
+      this.camera.position.z -= shakeZ;
+    }
   }
   dispose() {
     this.resizeObserver.disconnect();
