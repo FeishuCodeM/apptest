@@ -1618,6 +1618,15 @@ kbd {
     margin-top: 16px;
   }
 }
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 600px) {
+  h1 {
+    font-size: 36px;
+    width: 215px;
+  }
+  .title-panel {
+    width: 45%;
+  }
+}
 @media (max-width: 370px) {
   .title-panel {
     gap: 0 9px;

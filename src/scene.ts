@@ -511,7 +511,7 @@ export class Arena {
     const wrapped =
       prev &&
       (Math.abs(prev.x - body[0].x) > 1 || Math.abs(prev.y - body[0].y) > 1);
-    if (this.view === 1 && !demo && wrapped) {
+    if (this.view === 1 && !demo && (wrapped || game.elapsed < game.interval)) {
       // A portal is a discontinuity, not a long flight across the board.
       this.camera.position.copy(cp);
       this.target.copy(look);
