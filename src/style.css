@@ -1619,6 +1619,9 @@ kbd {
   }
 }
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 600px) {
+  .personal-best {
+    display: none;
+  }
   h1 {
     font-size: 36px;
     width: 215px;

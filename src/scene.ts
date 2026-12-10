@@ -536,6 +536,35 @@ export class Arena {
         this.target.z + shakeZ,
       );
     }
+    if (this.view === 1 && narrow && !demo) {
+      // Damped turns cut across the camera's orbit. Fit the projected arena
+      // after damping so intermediate angles cannot clip the near rim.
+      const corner = new THREE.Vector3();
+      for (let pass = 0; pass < 3; pass++) {
+        this.camera.updateMatrixWorld();
+        let overflow = 1;
+        for (const x of [-11, 11])
+          for (const y of [-0.5, 1])
+            for (const z of [-11, 11]) {
+              corner.set(x, y, z).project(this.camera);
+              overflow = Math.max(
+                overflow,
+                Math.abs(corner.x) / 0.92,
+                Math.abs(corner.y) / 0.92,
+              );
+            }
+        if (overflow <= 1) break;
+        this.camera.position
+          .sub(this.target)
+          .multiplyScalar(overflow * 1.02)
+          .add(this.target);
+        this.camera.lookAt(
+          this.target.x + shakeX,
+          this.target.y,
+          this.target.z + shakeZ,
+        );
+      }
+    }
     this.edgeMat.transparent = game.mode === "portal";
     this.edgeMat.opacity =
       game.mode === "portal" ? 0.45 + Math.sin(time * 3) * 0.25 : 1;
