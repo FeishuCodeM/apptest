@@ -778,6 +778,9 @@ kbd {
 .text-button:hover {
   color: var(--accent);
 }
+.pause-dialog .text-button + .text-button {
+  margin-left: 24px;
+}
 .result-score {
   display: flex;
   flex-direction: column;
