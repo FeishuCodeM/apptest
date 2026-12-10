@@ -234,8 +234,8 @@ function App() {
       delete (window as unknown as Record<string, unknown>).cyberSnakeSnapshot;
     };
   }, [game, synth]);
-  const actions = useRef({ start, cycleView, save });
-  actions.current = { start, cycleView, save };
+  const actions = useRef({ start, cycleView, save, dialogOpen: history || help });
+  actions.current = { start, cycleView, save, dialogOpen: history || help };
   useEffect(() => {
     const dirs: Record<string, Direction> = {
       ArrowUp: "up",
@@ -252,6 +252,14 @@ function App() {
       D: "right",
     };
     const key = (e: KeyboardEvent) => {
+      if (actions.current.dialogOpen) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          setHistory(false);
+          setHelp(false);
+        }
+        return;
+      }
       const element = e.target as HTMLElement;
       if (element.tagName === "SELECT" || element.tagName === "INPUT") return;
       if (dirs[e.key]) {
