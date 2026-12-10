@@ -712,6 +712,7 @@ function App() {
             <p>你的下一次转向，由你决定。</p>
             <button
               className="start-button"
+              autoFocus
               onClick={() => {
                 game.togglePause();
                 paint((n) => n + 1);
@@ -788,9 +789,26 @@ function App() {
             role="dialog"
             aria-modal="true"
             aria-label={history ? "历史记录" : "操作指南"}
+            onKeyDown={(e) => {
+              if (e.key !== "Tab") return;
+              const buttons =
+                e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  "button:not([disabled])",
+                );
+              const first = buttons[0];
+              const last = buttons[buttons.length - 1];
+              if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last?.focus();
+              } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first?.focus();
+              }
+            }}
           >
             <button
               className="close icon-button"
+              autoFocus
               aria-label="关闭"
               onClick={() => {
                 setHistory(false);
