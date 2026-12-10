@@ -494,7 +494,7 @@ export class Arena {
           .multiplyScalar(0.35)
           .add(new THREE.Vector3(v.x * 1.5, 0, v.y * 1.5));
         cp.copy(look).add(
-          new THREE.Vector3(-v.x * 19, 21, -v.y * 19).multiplyScalar(framing),
+          new THREE.Vector3(-v.x * 23, 25, -v.y * 23).multiplyScalar(framing),
         );
       } else {
         cp.copy(hp).add(
