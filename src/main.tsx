@@ -277,7 +277,8 @@ function App() {
       if (
         [" ", "Enter", "Escape", "p", "P", "c", "C", "m", "M"].includes(e.key)
       ) {
-        if (e.key === "Enter" && element.closest("button")) return;
+        if ((e.key === "Enter" || e.key === " ") && element.closest("button"))
+          return;
         e.preventDefault();
         if (e.repeat) return;
         if (
