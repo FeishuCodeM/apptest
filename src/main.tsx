@@ -115,6 +115,7 @@ function App() {
     setSaved(next);
   };
   const start = () => {
+    window.scrollTo(0, 0);
     oldBest.current = savedRef.current.best;
     game.reset();
     setHistory(false);
@@ -211,6 +212,7 @@ function App() {
         JSON.parse(
           JSON.stringify({
             phase: game.phase,
+            endReason: game.endReason,
             mode: game.mode,
             snake: game.snake,
             dir: game.dir,
@@ -760,6 +762,13 @@ function App() {
               <strong>{game.score.toString().padStart(4, "0")}</strong>
               <span>FINAL SCORE</span>
             </div>
+            <p className="result-cause">
+              {game.endReason === "wall"
+                ? "撞墙"
+                : game.endReason === "self"
+                  ? "撞到自身"
+                  : "棋盘已填满"}
+            </p>
             <div className="result-stats">
               <div>
                 <small>最大长度</small>
@@ -779,7 +788,7 @@ function App() {
               <span>
                 再来一局 <small>PLAY AGAIN</small>
               </span>
-              <kbd>Enter</kbd>
+              <kbd>Enter / Space</kbd>
             </button>
             <button className="text-button" onClick={menu}>
               <House size={15} /> 返回主菜单

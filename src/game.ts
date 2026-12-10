@@ -19,6 +19,7 @@ export type GameEvent = {
 /** Simulation time, not wall time, owns all timers, including pause and boost. */
 export class Game {
   phase: Phase = "menu";
+  endReason: "wall" | "self" | "win" | null = null;
   mode: "classic" | "portal" = "classic";
   snake: Point[] = [];
   previous: Point[] = [];
@@ -44,6 +45,7 @@ export class Game {
   }
   reset(phase: Phase = "playing") {
     this.phase = phase;
+    this.endReason = null;
     this.snake = Array.from({ length: phase === "menu" ? 10 : 5 }, (_, i) => ({
       x: 6 - i,
       y: 10,
@@ -163,6 +165,7 @@ export class Game {
         }
       } else {
         this.phase = "over";
+        this.endReason = body ? "self" : "wall";
         this.boost = false;
         this.events.push({ type: "die", point: { ...head } });
         return;
@@ -209,6 +212,7 @@ export class Game {
       if (p) this.food = p;
       else {
         this.phase = "over";
+        this.endReason = "win";
         this.events.push({ type: "die", point: { ...point }, kind: "win" });
       }
     }

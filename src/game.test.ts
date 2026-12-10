@@ -42,12 +42,14 @@ test("classic wall collision ends game; restart resets every transient", () => {
   ];
   g.step();
   assert.equal(g.phase, "over");
+  assert.equal(g.endReason, "wall");
   g.effects.shield = 3;
   g.pickups.push({ x: 2, y: 2, kind: "gold", expires: 20 });
   g.boost = true;
   g.reset();
   assert.equal(g.phase, "playing");
   assert.equal(g.score, 0);
+  assert.equal(g.endReason, null);
   assert.equal(g.elapsed, 0);
   assert.equal(g.combo, 1);
   assert.equal(g.effects.shield, 0);
@@ -95,6 +97,7 @@ test("moving into vacated tail is legal, self collision is fatal", () => {
   ];
   g.step();
   assert.equal(g.phase, "over");
+  assert.equal(g.endReason, "self");
 });
 test("pause freezes movement, survival time, powers and spawn timers", () => {
   const g = new Game();
