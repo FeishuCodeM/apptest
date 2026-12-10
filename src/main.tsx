@@ -724,6 +724,9 @@ function App() {
             <button className="text-button" onClick={menu}>
               <House size={15} /> 返回主菜单
             </button>
+            <button className="text-button" onClick={() => setHelp(true)}>
+              操作指南 <ArrowUpRight size={15} />
+            </button>
           </section>
         </div>
       )}
