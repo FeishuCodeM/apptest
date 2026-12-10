@@ -44,9 +44,11 @@ type Saved = {
   runs: Run[];
 };
 const defaults: Saved = { best: 0, theme: 0, view: 0, muted: false, runs: [] };
-function load(): Saved {
+function load(fallback = defaults): Saved {
   try {
-    const raw = JSON.parse(localStorage.getItem("cybersnake-v1") ?? "{}");
+    const stored = localStorage.getItem("cybersnake-v1");
+    if (!stored) return fallback;
+    const raw = JSON.parse(stored);
     return {
       best: Math.max(0, Number(raw.best) || 0),
       theme: [0, 1, 2].includes(raw.theme) ? raw.theme : 0,
@@ -62,7 +64,7 @@ function load(): Saved {
         : [],
     };
   } catch {
-    return defaults;
+    return fallback;
   }
 }
 const views = ["等距视角", "追尾视角", "俯瞰视角"];
@@ -95,7 +97,21 @@ function App() {
   const arena = useRef<Arena | undefined>(undefined);
   const oldBest = useRef(saved.best);
   const touch = useRef<{ x: number; y: number } | undefined>(undefined);
-  const save = (patch: Partial<Saved>) => setSaved((s) => ({ ...s, ...patch }));
+  const save = (patch: Partial<Saved> | ((s: Saved) => Partial<Saved>)) => {
+    // Read at the write boundary: another tab may have saved a newer run.
+    const latest = load(savedRef.current);
+    const next = {
+      ...latest,
+      ...(typeof patch === "function" ? patch(latest) : patch),
+    };
+    try {
+      localStorage.setItem("cybersnake-v1", JSON.stringify(next));
+    } catch {
+      setStorageError(true);
+    }
+    savedRef.current = next;
+    setSaved(next);
+  };
   const start = () => {
     oldBest.current = savedRef.current.best;
     game.reset();
@@ -115,11 +131,6 @@ function App() {
   };
   const cycleView = () => save({ view: (savedRef.current.view + 1) % 3 });
   useEffect(() => {
-    try {
-      localStorage.setItem("cybersnake-v1", JSON.stringify(saved));
-    } catch {
-      setStorageError(true);
-    }
     synth.muted = saved.muted;
     arena.current?.setTheme(saved.theme);
     if (arena.current) arena.current.view = saved.view;
@@ -164,8 +175,7 @@ function App() {
             duration: game.elapsed,
             date: new Date().toLocaleDateString("zh-CN"),
           };
-          setSaved((s) => ({
-            ...s,
+          save((s) => ({
             best: Math.max(s.best, game.score),
             runs: [run, ...s.runs].slice(0, 10),
           }));
