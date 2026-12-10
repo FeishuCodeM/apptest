@@ -111,7 +111,7 @@ export class Game {
       this.effects[key] = Math.max(0, this.effects[key] - dt);
     this.fuel = Math.max(
       0,
-      Math.min(100, this.fuel + (this.turbo ? -42 : 20) * dt),
+      Math.min(100, this.fuel + (this.boost ? -42 : 20) * dt),
     );
     if (this.elapsed - this.lastEat > 5) this.combo = 1;
     this.pickups = this.pickups.filter((p) => p.expires > this.elapsed);

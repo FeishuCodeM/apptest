@@ -208,3 +208,22 @@ test("shielded self-hit preserves the last successful heading for escape", () =>
   assert.equal(g.phase, "playing");
   assert.deepEqual(g.snake[0], { x: 3, y: 2 });
 });
+test("depleted boost cannot recharge until the player releases it", () => {
+  const g = new Game();
+  g.reset();
+  g.mode = "portal";
+  g.food = { x: 18, y: 18 };
+  g.boost = true;
+  for (let i = 0; i < 80; i++) g.update(0.05);
+  assert.equal(g.fuel, 0);
+  for (let i = 0; i < 40; i++) {
+    g.update(0.05);
+    assert.equal(g.turbo, false);
+    assert.equal(g.fuel, 0);
+  }
+  g.boost = false;
+  g.update(0.5);
+  assert.ok(g.fuel > 1);
+  g.boost = true;
+  assert.equal(g.turbo, true);
+});
