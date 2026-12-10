@@ -96,7 +96,9 @@ function App() {
   const host = useRef<HTMLDivElement>(null);
   const arena = useRef<Arena | undefined>(undefined);
   const oldBest = useRef(saved.best);
-  const touch = useRef<{ x: number; y: number } | undefined>(undefined);
+  const touch = useRef<{ id: number; x: number; y: number } | undefined>(
+    undefined,
+  );
   const save = (patch: Partial<Saved> | ((s: Saved) => Partial<Saved>)) => {
     // Read at the write boundary: another tab may have saved a newer run.
     const latest = load(savedRef.current);
@@ -234,7 +236,12 @@ function App() {
       delete (window as unknown as Record<string, unknown>).cyberSnakeSnapshot;
     };
   }, [game, synth]);
-  const actions = useRef({ start, cycleView, save, dialogOpen: history || help });
+  const actions = useRef({
+    start,
+    cycleView,
+    save,
+    dialogOpen: history || help,
+  });
   actions.current = { start, cycleView, save, dialogOpen: history || help };
   useEffect(() => {
     const dirs: Record<string, Direction> = {
@@ -392,12 +399,22 @@ function App() {
       <div
         className="scene-shell"
         onTouchStart={(e) => {
-          touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          if (touch.current) return;
+          const finger = e.changedTouches[0];
+          touch.current = {
+            id: finger.identifier,
+            x: finger.clientX,
+            y: finger.clientY,
+          };
         }}
         onTouchEnd={(e) => {
           if (!touch.current) return;
-          const dx = e.changedTouches[0].clientX - touch.current.x,
-            dy = e.changedTouches[0].clientY - touch.current.y;
+          const finger = Array.from(e.changedTouches).find(
+            (finger) => finger.identifier === touch.current?.id,
+          );
+          if (!finger) return;
+          const dx = finger.clientX - touch.current.x,
+            dy = finger.clientY - touch.current.y;
           if (Math.max(Math.abs(dx), Math.abs(dy)) > 20)
             game.turn(
               Math.abs(dx) > Math.abs(dy)
@@ -408,6 +425,9 @@ function App() {
                   ? "down"
                   : "up",
             );
+          touch.current = undefined;
+        }}
+        onTouchCancel={() => {
           touch.current = undefined;
         }}
       >
