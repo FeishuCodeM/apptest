@@ -1346,6 +1346,7 @@ kbd {
   }
   .touch-controls {
     display: flex;
+    pointer-events: none;
     align-items: center;
     justify-content: space-between;
     position: absolute;
@@ -1361,6 +1362,7 @@ kbd {
     gap: 4px;
   }
   .dpad > button {
+    pointer-events: auto;
     display: grid;
     place-items: center;
     border: 1px solid #3b5a6c;
@@ -1379,6 +1381,7 @@ kbd {
     width: 17px;
   }
   .touch-boost {
+    pointer-events: auto;
     display: flex;
     align-items: center;
     justify-content: center;
