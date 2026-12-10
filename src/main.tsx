@@ -27,42 +27,12 @@ import {
 import { Game, type Direction, type Power } from "./game";
 import { Arena, themes } from "./scene";
 import { Synth } from "./audio";
+import { defaults, parseSaved, type Run, type Saved } from "./storage";
 import "./style.css";
 
-type Run = {
-  score: number;
-  length: number;
-  combo: number;
-  duration: number;
-  date: string;
-};
-type Saved = {
-  best: number;
-  theme: number;
-  view: number;
-  muted: boolean;
-  runs: Run[];
-};
-const defaults: Saved = { best: 0, theme: 0, view: 0, muted: false, runs: [] };
 function load(fallback = defaults): Saved {
   try {
-    const stored = localStorage.getItem("cybersnake-v1");
-    if (!stored) return fallback;
-    const raw = JSON.parse(stored);
-    return {
-      best: Math.max(0, Number(raw.best) || 0),
-      theme: [0, 1, 2].includes(raw.theme) ? raw.theme : 0,
-      view: [0, 1, 2].includes(raw.view) ? raw.view : 0,
-      muted: raw.muted === true,
-      runs: Array.isArray(raw.runs)
-        ? raw.runs
-            .filter(
-              (r: Run) =>
-                Number.isFinite(r.score) && Number.isFinite(r.duration),
-            )
-            .slice(0, 10)
-        : [],
-    };
+    return parseSaved(localStorage.getItem("cybersnake-v1"), fallback);
   } catch {
     return fallback;
   }
@@ -167,6 +137,8 @@ function App() {
           event.type === "shield"
         )
           scene.burst(event.point, event.type === "die");
+        if (event.type === "eat" && game.score > savedRef.current.best)
+          save((s) => ({ best: Math.max(s.best, game.score) }));
         if (event.type === "die") {
           game.snake
             .filter((_, i) => i % 3 === 0)

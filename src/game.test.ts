@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "./game";
 import { createDemo, updateDemo } from "./demo";
+import { defaults, parseSaved } from "./storage";
 
 test("food grows the snake, scores and chains combos, capped at x4", () => {
   const g = new Game(() => 0.4);
@@ -252,4 +253,27 @@ test("title demo steers on-grid, eats real food, and grows independently", () =>
   assert.equal(demo.snake.length, 8);
   assert.ok(demo.score >= 30);
   assert.equal(demo.pickups.length, 0);
+});
+test("malformed history entries cannot discard a valid personal best", () => {
+  const valid = {
+    score: 30,
+    length: 7,
+    combo: 2,
+    duration: 5,
+    date: "2026/12/10",
+  };
+  const saved = parseSaved(
+    JSON.stringify({
+      best: 120,
+      runs: [null, { score: 10 }, valid, { score: 5, duration: 1 }],
+    }),
+  );
+  assert.equal(saved.best, 120);
+  assert.deepEqual(saved.runs, [valid]);
+  assert.equal(parseSaved("null"), defaults);
+  assert.equal(parseSaved("{"), defaults);
+  assert.deepEqual(parseSaved(JSON.stringify({ best: 50 })), {
+    ...defaults,
+    best: 50,
+  });
 });
