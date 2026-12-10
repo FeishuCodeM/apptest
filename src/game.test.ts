@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "./game";
+import { createDemo, updateDemo } from "./demo";
 
 test("food grows the snake, scores and chains combos, capped at x4", () => {
   const g = new Game(() => 0.4);
@@ -229,4 +230,26 @@ test("depleted boost cannot recharge until the player releases it", () => {
   assert.ok(g.fuel > 1);
   g.boost = true;
   assert.equal(g.turbo, true);
+});
+test("title demo steers on-grid, eats real food, and grows independently", () => {
+  const demo = createDemo(() => 0.4);
+  for (let i = 0; i < 1000 && demo.eaten < 3; i++) {
+    updateDemo(demo, 0.05);
+    assert.equal(demo.phase, "playing");
+    assert.ok(
+      demo.snake.every(
+        (p) =>
+          Number.isInteger(p.x) &&
+          p.x >= 0 &&
+          p.x < 20 &&
+          Number.isInteger(p.y) &&
+          p.y >= 0 &&
+          p.y < 20,
+      ),
+    );
+  }
+  assert.equal(demo.eaten, 3);
+  assert.equal(demo.snake.length, 8);
+  assert.ok(demo.score >= 30);
+  assert.equal(demo.pickups.length, 0);
 });

@@ -225,6 +225,11 @@ function App() {
             fuel: game.fuel,
             boost: game.turbo,
             interval: game.interval,
+            demo: {
+              snake: scene.demo.snake,
+              food: scene.demo.food,
+              eaten: scene.demo.eaten,
+            },
             theme: savedRef.current.theme,
             view: savedRef.current.view,
             muted: savedRef.current.muted,

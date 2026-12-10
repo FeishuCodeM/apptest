@@ -4,6 +4,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { Game, vectors, type Point } from "./game";
+import { createDemo, updateDemo } from "./demo";
 
 export const themes = [
   {
@@ -41,6 +42,7 @@ type Spark = {
 const world = (p: Point) => new THREE.Vector3(p.x - 9.5, 0.5, p.y - 9.5);
 
 export class Arena {
+  demo = createDemo();
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(43, 1, 0.1, 180);
   renderer: THREE.WebGLRenderer;
@@ -346,23 +348,19 @@ export class Arena {
   }
   render(game: Game, dt: number, time: number) {
     const demo = game.phase === "menu";
-    let body = game.snake;
     if (demo) {
-      body = Array.from({ length: 15 }, (_, i) => {
-        const n = time * 0.6 - i * 0.18;
-        return { x: 10 + Math.sin(n) * 4.5, y: 10 + Math.cos(n * 0.85) * 3.6 };
-      });
+      updateDemo(this.demo, dt);
+      game = this.demo;
+      for (const event of game.events.splice(0))
+        if (event.type === "eat") this.burst(event.point);
     }
+    const body = game.snake;
     const alpha = Math.min(1, game.accumulator / game.interval);
     this.snake.count = Math.max(0, body.length - 1);
     for (let i = 1; i < body.length; i++) {
       const prev = game.previous[i] ?? body[i];
       const pos = world(body[i]);
-      if (
-        !demo &&
-        Math.abs(prev.x - body[i].x) < 2 &&
-        Math.abs(prev.y - body[i].y) < 2
-      )
+      if (Math.abs(prev.x - body[i].x) < 2 && Math.abs(prev.y - body[i].y) < 2)
         pos.lerpVectors(world(prev), pos, alpha);
       pos.y = 0.45 + Math.sin(time * 3 - i * 0.4) * 0.025;
       this.dummy.position.copy(pos);
@@ -375,7 +373,6 @@ export class Arena {
     const hp = world(body[0]),
       prev = game.previous[0];
     if (
-      !demo &&
       prev &&
       Math.abs(prev.x - body[0].x) < 2 &&
       Math.abs(prev.y - body[0].y) < 2
@@ -383,9 +380,7 @@ export class Arena {
       hp.lerpVectors(world(prev), hp, alpha);
     this.head.position.copy(hp);
     const v = vectors[game.dir];
-    const angle = demo
-      ? Math.atan2(-(body[0].y - body[1].y), body[0].x - body[1].x)
-      : Math.atan2(-v.y, v.x);
+    const angle = Math.atan2(-v.y, v.x);
     let diff = angle - this.head.rotation.y;
     diff = Math.atan2(Math.sin(diff), Math.cos(diff));
     this.head.rotation.y += diff * Math.min(1, dt * 18);
@@ -395,7 +390,7 @@ export class Arena {
       (game.combo - 1) * 0.15 +
       (game.effects.shield > 0 ? 0.4 : 0);
     this.headLight.position.copy(hp).add(new THREE.Vector3(0, 1.2, 0));
-    const food = demo ? { x: 15, y: 5 } : game.food;
+    const food = game.food;
     this.food.position.copy(world(food));
     this.food.position.y = 0.8 + Math.sin(time * 3) * 0.15;
     this.food.rotation.y = time;
