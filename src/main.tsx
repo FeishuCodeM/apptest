@@ -88,6 +88,8 @@ function App() {
     window.scrollTo(0, 0);
     oldBest.current = savedRef.current.best;
     game.reset();
+    arena.current?.resetEffects();
+    touch.current = undefined;
     setHistory(false);
     setHelp(false);
     setNotice("");
@@ -100,6 +102,9 @@ function App() {
   };
   const menu = () => {
     game.reset("menu");
+    arena.current?.resetEffects();
+    touch.current = undefined;
+    setNotice("");
     paint((n) => n + 1);
   };
   const cycleView = () => save({ view: (savedRef.current.view + 1) % 3 });

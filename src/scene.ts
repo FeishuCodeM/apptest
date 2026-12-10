@@ -349,6 +349,15 @@ export class Arena {
     ring.userData.life = 1;
     (ring.material as THREE.MeshBasicMaterial).color.copy(color);
   }
+  resetEffects() {
+    this.sparks = [];
+    this.sparksMesh.count = 0;
+    this.shake = 0;
+    for (const ring of this.rings) {
+      ring.userData.life = 0;
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0;
+    }
+  }
   render(game: Game, dt: number, time: number) {
     const demo = game.phase === "menu";
     if (demo) {
