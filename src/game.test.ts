@@ -3,6 +3,44 @@ import assert from "node:assert/strict";
 import { Game } from "./game";
 import { createDemo, updateDemo } from "./demo";
 import { defaults, parseSaved } from "./storage";
+import * as THREE from "three";
+import { fitArenaCamera } from "./camera";
+
+test("portrait resize fits the arena from an edge chase pose without zoom blowout", () => {
+  for (const aspect of [390 / 250, 360 / 260]) {
+    for (const x of [8.5, 9.5]) {
+      const camera = new THREE.PerspectiveCamera(43, aspect, 0.1, 180);
+      const target = new THREE.Vector3(x + 2.5, 0.5, 0.5);
+      camera.position.set(x - 10, 11.5, 0.5);
+      camera.lookAt(target);
+      fitArenaCamera(camera);
+      assert.ok(
+        camera.position.length() < 100,
+        "the camera must not zoom past its clipping range",
+      );
+      camera.updateMatrixWorld();
+      for (const bx of [-11, 11])
+        for (const by of [-0.5, 1])
+          for (const bz of [-11, 11]) {
+            const corner = new THREE.Vector3(bx, by, bz).project(camera);
+            assert.ok(
+              Math.abs(corner.x) <= 0.921 && Math.abs(corner.y) <= 0.921,
+              "every board corner must fit inside the portrait frame",
+            );
+            assert.ok(
+              corner.z >= -1 && corner.z <= 1,
+              "the board must remain between the clipping planes",
+            );
+          }
+      const fitted = camera.position.clone();
+      fitArenaCamera(camera);
+      assert.ok(
+        camera.position.distanceTo(fitted) < 1e-8,
+        "repeated fitting must not keep zooming out",
+      );
+    }
+  }
+});
 
 test("food grows the snake, scores and chains combos, capped at x4", () => {
   const g = new Game(() => 0.4);
