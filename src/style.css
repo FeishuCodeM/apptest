@@ -1472,7 +1472,7 @@ kbd {
     top: 80px;
   }
 }
-@media (max-height: 500px) and (min-width: 600px) and (max-width: 1050px) {
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1050px) {
   .app {
     min-height: 100svh;
     height: 100svh;
